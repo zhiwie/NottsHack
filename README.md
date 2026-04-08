@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Smart Bill Splitter
 
 An AI-powered application to interpret and split expenses from scanned or uploaded bills among multiple users. Built with Node.js, Express, AWS Textract, OpenAI, and React, this app allows you to upload an image of a bill, automatically extract and interpret item details, assign costs to users, and calculate individual totals based on selections.
@@ -180,3 +181,6 @@ smart-bill-splitter/
 ### Testing
 
 Verify the deployed frontend connects to the backend and that both components are fully functional.
+=======
+# NottsHack
+>>>>>>> 8f036eca621aed83137df3eea66b05c49ae3991f
