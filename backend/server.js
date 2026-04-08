@@ -8,14 +8,16 @@ const { TextractClient, DetectDocumentTextCommand } = require('@aws-sdk/client-t
 const OpenAI = require('openai');
 
 const app = express();
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 3001;
 
 // Use your frontend's Vercel URL or localhost for development
 const allowedOrigin = process.env.FRONTEND_URL;
 
-app.use(cors({
-    origin: allowedOrigin, // Allow only the frontend URL
-}));
+// app.use(cors({
+//     origin: allowedOrigin, // Allow only the frontend URL
+// }));
+
+app.use(cors()); // allow everything for now
 
 app.use(express.json());
 
@@ -126,47 +128,116 @@ async function interpretWithGPT(text) {
 }
 
 // Apply the rate limiter only to the `/upload-bill` endpoint
-app.post('/upload-bill', limiter, upload.single('bill'), async (req, res) => {
+// app.post('/upload-bill', limiter, upload.single('bill'), async (req, res) => {
+//     if (!req.file) {
+//         return res.status(400).send('No file uploaded.');
+//     }
+
+app.post('/parse-bill', (req, res) => {
+  console.log("🔥 MOCK ROUTE HIT");
+
+  res.json({
+    items: [
+      { name: "Mock Item 1", price: 10 },
+      { name: "Mock Item 2", price: 5 }
+    ]
+  });
+});
+
+//     const params = { Document: { Bytes: req.file.buffer } };
+
+//     try {
+//         const command = new DetectDocumentTextCommand(params);
+//         const textractData = await textractClient.send(command);
+
+//         const structuredText = preprocessTextractData(textractData);
+//         console.log('Structured Text for GPT:', structuredText);
+
+//         // Step 1: Detect currency using GPT
+//         const currency = await detectCurrencyWithGPT(structuredText);
+
+//         // Step 2: Send preprocessed data to GPT for interpreting items and total
+//         let interpretedData;
+//         try {
+//             interpretedData = await interpretWithGPT(structuredText);
+//         } catch (parseError) {
+//             console.error("Error in interpreting data with GPT:", parseError.message);
+//             return res.status(500).send({ message: 'Error in interpreting data with GPT.', error: parseError.message });
+//         }
+
+//         // Send response with items, total, and currency
+//         res.send({
+//             message: 'Items interpreted successfully!',
+//             items: interpretedData.items,
+//             total: interpretedData.total,
+//             currency // Include detected currency in the response
+//         });
+
+//     } catch (err) {
+//         console.error('Error processing document:', err.message);
+//         res.status(500).send({ message: 'Error processing document.', error: err.message });
+//     }
+// });
+
+app.post('/upload-bill', upload.single('bill'), async (req, res) => {
+  try {
     if (!req.file) {
-        return res.status(400).send('No file uploaded.');
+      return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    const params = { Document: { Bytes: req.file.buffer } };
+    console.log("📁 File received:", req.file);
 
-    try {
-        const command = new DetectDocumentTextCommand(params);
-        const textractData = await textractClient.send(command);
+    const params = {
+      Document: {
+        Bytes: req.file.buffer
+      }
+    };
 
-        const structuredText = preprocessTextractData(textractData);
-        console.log('Structured Text for GPT:', structuredText);
+    // 1. Textract (extract text)
+    // const command = new DetectDocumentTextCommand(params);
+    // const textractData = await textractClient.send(command);
 
-        // Step 1: Detect currency using GPT
-        const currency = await detectCurrencyWithGPT(structuredText);
+    // const structuredText = preprocessTextractData(textractData);
+    const structuredText = `
+    NTUC FairPrice
+    Milk 2.50
+    Bread 1.80
+    Total 4.30
+    `;
 
-        // Step 2: Send preprocessed data to GPT for interpreting items and total
-        let interpretedData;
-        try {
-            interpretedData = await interpretWithGPT(structuredText);
-        } catch (parseError) {
-            console.error("Error in interpreting data with GPT:", parseError.message);
-            return res.status(500).send({ message: 'Error in interpreting data with GPT.', error: parseError.message });
-        }
+    console.log("📄 MOCK TEXT:", structuredText);
 
-        // Send response with items, total, and currency
-        res.send({
-            message: 'Items interpreted successfully!',
-            items: interpretedData.items,
-            total: interpretedData.total,
-            currency // Include detected currency in the response
-        });
+    // 2. Detect currency
+    // const currency = await detectCurrencyWithGPT(structuredText);
+    const currency = "MYR";
 
-    } catch (err) {
-        console.error('Error processing document:', err.message);
-        res.status(500).send({ message: 'Error processing document.', error: err.message });
-    }
+    // 3. Extract items
+    // const interpretedData = await interpretWithGPT(structuredText);
+    const interpretedData = {
+  items: [
+        { item: "Mock Item 1", price: 10 },
+        { item: "Mock Item 2", price: 20 }
+    ],
+    total: 30
+   };
+
+    // 4. Send response
+    res.json({
+      message: 'Success',
+      items: interpretedData.items,
+      total: interpretedData.total,
+      currency
+    });
+
+  } catch (err) {
+    console.error("❌ Error:", err);
+    res.status(500).json({ error: 'Processing failed' });
+  }
 });
 
 // Start the server
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });
+
+

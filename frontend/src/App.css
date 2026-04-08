@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 /* You can add custom styles below if needed */
 /* Show both horizontal and vertical scrollbars at all times */
 
@@ -25,3 +29,4 @@
   border-radius: 4px !important;
   border: 2px solid #e5e7eb !important; /* Border color for better contrast */
 }
+
